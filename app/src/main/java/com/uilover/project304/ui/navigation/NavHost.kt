@@ -51,6 +51,8 @@ fun AppNavHost(
     ) {
         // Home Screen
         composable(route = Screen.Home.route) {
+
+
             HomeScreen(
                 onPropertyClick = { property ->
                     navController.navigate(Screen.PropertyDetail.createRoute(property.id))

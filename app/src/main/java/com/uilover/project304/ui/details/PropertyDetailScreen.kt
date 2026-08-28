@@ -20,10 +20,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -95,18 +93,6 @@ fun PropertyDetailScreen(
     var isFavorite by remember { mutableStateOf(false) }
     var isExpanded by remember { mutableStateOf(false) }
 
-    // Multi-image list for carousel
-    val galleryImages = remember(property) {
-        listOf(
-            property.imageRes,
-            if (property.imageRes == R.drawable.the_beverly_modern) R.drawable.the_beverly_modern2 else R.drawable.the_beverly_modern,
-            R.drawable.historic_townhouse,
-            R.drawable.industrial_arts_loft
-        )
-    }
-
-    val pagerState = rememberPagerState(pageCount = { galleryImages.size })
-
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = Surface,
@@ -173,27 +159,38 @@ fun PropertyDetailScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(bottom = innerPadding.calculateBottomPadding())
                 .verticalScroll(rememberScrollState())
         ) {
-            // Hero Image Carousel Box
+            // Hero Image Box - Extends to the very top edge behind transparent status bar
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(330.dp)
+                    .height(360.dp)
             ) {
-                // Horizontal Image Pager
-                HorizontalPager(
-                    state = pagerState,
+                // Single Specific Property Image
+                Image(
+                    painter = painterResource(id = property.imageRes),
+                    contentDescription = property.title,
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
-                ) { page ->
-                    Image(
-                        painter = painterResource(id = galleryImages[page]),
-                        contentDescription = "Property photo ${page + 1}",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
+                )
+
+                // Subtle top gradient scrim for status bar clarity
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(100.dp)
+                        .background(
+                            androidx.compose.ui.graphics.Brush.verticalGradient(
+                                colors = listOf(
+                                    Color(0x55000000),
+                                    Color.Transparent
+                                )
+                            )
+                        )
+                )
+
 
                 // Floating Action Header (Back, Share, Heart)
                 Row(
@@ -204,6 +201,7 @@ fun PropertyDetailScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+
                     // Back Button
                     Box(
                         modifier = Modifier
@@ -265,28 +263,8 @@ fun PropertyDetailScreen(
                         }
                     }
                 }
-
-                // Carousel Dots Indicator
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    repeat(galleryImages.size) { index ->
-                        val isSelected = pagerState.currentPage == index
-                        Box(
-                            modifier = Modifier
-                                .size(if (isSelected) 7.dp else 6.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (isSelected) Color.White else Color.White.copy(alpha = 0.5f)
-                                )
-                        )
-                    }
-                }
             }
+
 
             // Main Content Area
             Column(

@@ -115,22 +115,9 @@ fun UserProfileScreen(
                     fontWeight = FontWeight.Bold,
                     color = Primary
                 )
-
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .border(1.5.dp, OutlineVariant, CircleShape)
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.user_profile),
-                        contentDescription = "Profile Avatar",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
             }
         },
+
         bottomBar = {
             LuxeBottomNavBar(
                 selectedTab = HomeNavTab.PROFILE,
